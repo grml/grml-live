@@ -24,7 +24,6 @@ grml-quickconfig
 grml-tips
 hdparm
 hwinfo
-ifupdown
 initramfs-tools
 iptables
 iputils-ping
@@ -39,10 +38,10 @@ openssh-client
 openssh-server
 pciutils
 physlock
-resolvconf
 rsync
 strace
 sudo
+systemd-resolved
 udev
 usbutils
 uuid-runtime
