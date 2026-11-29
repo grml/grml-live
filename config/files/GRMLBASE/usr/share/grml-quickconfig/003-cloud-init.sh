@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # shellcheck disable=SC2034
 
 # cloud-init not installed/present

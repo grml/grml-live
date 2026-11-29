@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # shellcheck disable=SC2034
 
 # always try to gather network information

@@ -1,4 +1,5 @@
 # grml-info module for grml-quickconfig
+# shellcheck shell=bash
 # shellcheck disable=SC2034
 if [ -n "$distri" ] ; then
   LINE='print_line "Show ^information about '"$distri"' (/grml-info/)"'
@@ -24,4 +25,4 @@ display_entry() {
 }
 
 ## END OF FILE #################################################################
-# vim:foldmethod=marker expandtab ai ft=zsh shiftwidth=2
+# vim:foldmethod=marker expandtab ai ft=bash shiftwidth=2

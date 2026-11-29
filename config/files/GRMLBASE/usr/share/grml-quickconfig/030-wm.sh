@@ -1,4 +1,5 @@
 # window manager module for grml-quickconfig
+# shellcheck shell=bash
 # shellcheck disable=SC2034
 LINE='print_line "Start ^x (/grml-x/)"'
 KEY=(x)
@@ -18,55 +19,57 @@ else
 fi
 
 # variable definition {{{
-typeset -A wms
-typeset -A available
-set -A output
+declare -A wms
+declare -A available
+output=()
 # }}}
 
 # window manager definition {{{
 wms=(
-  a awesome
-  d dwm
-  e evilwm
-  f fluxbox
-  v fvwm
-  2 fvwm2
-  c fvwm-crystal
-  3 i3
-  j jwm
-  o openbox
-  k pekwm
-  r ratpoison
-  t twm
-  9 w9wm
-  w windowlab
-  i wmii
-  n wm-ng
+  [a]=awesome
+  [d]=dwm
+  [e]=evilwm
+  [f]=fluxbox
+  [v]=fvwm
+  [2]=fvwm2
+  [c]=fvwm-crystal
+  [3]=i3
+  [j]=jwm
+  [o]=openbox
+  [k]=pekwm
+  [r]=ratpoison
+  [t]=twm
+  [9]=w9wm
+  [w]=windowlab
+  [i]=wmii
+  [n]=wm-ng
   )
 # }}}
 
 # deteremine installed window managers {{{
 print_available_wm() {
+  # shellcheck disable=SC1091
   . /etc/grml/script-functions
   LEN=0
   AVAILABLE_WM_COUNT=0
-  local line
+  local key value line
 
-  for key value in ${(kv)wms} ; do
-    if check4progs $value >/dev/null 2>&1 ; then
+  for key in "${!wms[@]}" ; do
+    value=${wms[$key]}
+    if check4progs "$value" >/dev/null 2>&1 ; then
       available[$key]=$value
       # test if word could be added to current line
-      if [ $((${(c)#value} + $LEN)) -ge $(($MAXLEN-9)) ] ; then
+      if [ $(( ${#value} + LEN )) -ge $((MAXLEN-9)) ] ; then
         LEN=0
-        output+="$line"
+        output+=("$line")
         line=""
       fi
-      line+="$(highlight_char $value $key) "
-      LEN=$((${(c)#value} + $LEN))
-      AVAILABLE_WM_COUNT=$(($AVAILABLE_WM_COUNT + 1))
+      line+="$(highlight_char "$value" "$key") "
+      LEN=$(( ${#value} + LEN ))
+      AVAILABLE_WM_COUNT=$((AVAILABLE_WM_COUNT + 1))
     fi
   done
-  output+="$line"
+  output+=("$line")
 }
 # }}}
 
@@ -81,6 +84,9 @@ wm_heading() {
 
 # print windowm manager loop {{{
 wm_menu() {
+  local line available_keys
+  # shellcheck disable=SC2068
+  available_keys=$(printf '%s' ${!available[@]})
   if [ $AVAILABLE_WM_COUNT == 1 ]; then
     if $SYSTEMD ; then
       chvt 7
@@ -94,15 +100,15 @@ wm_menu() {
   fi
   echo
   wm_heading
-  for line in ${output} ; do
-    print_line $line
+  for line in "${output[@]}" ; do
+    print_line "$line"
   done
   print_closing_line
 
   echo
   get_key INPUT
   case $INPUT in
-    [${(k)available}])
+    [${available_keys}])
     if $SYSTEMD ; then
       mkdir -p /var/run/grml-x/
       echo "${available[$INPUT]}" > /var/run/grml-x/window-manager
@@ -120,4 +126,4 @@ wm_menu() {
 print_available_wm
 
 ## END OF FILE #################################################################
-# vim:foldmethod=marker expandtab ai ft=zsh shiftwidth=2
+# vim:foldmethod=marker expandtab ai ft=bash shiftwidth=2

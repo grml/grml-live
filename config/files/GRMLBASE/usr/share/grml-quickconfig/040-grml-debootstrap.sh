@@ -13,4 +13,4 @@ display_entry() {
 }
 
 ## END OF FILE #################################################################
-# vim:foldmethod=marker expandtab ai ft=zsh shiftwidth=3
+# vim:foldmethod=marker expandtab ai ft=bash shiftwidth=3

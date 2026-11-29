@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # shellcheck disable=SC2034
 LINE='print_delim'
 KEY=
@@ -8,4 +9,4 @@ display_entry() {
 }
 
 ## END OF FILE #################################################################
-# vim:foldmethod=marker expandtab ai ft=zsh shiftwidth=3
+# vim:foldmethod=marker expandtab ai ft=bash shiftwidth=3

@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 # Filename:      grml-quickconfig
 # Purpose:       get fast access to some basic grml-scripts
 # Authors:       Grml Team <team@grml.org>
@@ -8,8 +8,10 @@
 
 set -e
 
+# shellcheck disable=SC1091
 . /etc/grml/script-functions
 if ! checkbootparam 'nocolor'; then
+    # shellcheck disable=SC1091
     . /etc/grml_colors
 fi
 
@@ -18,79 +20,80 @@ fi
 MAXLEN=60
 
 # switch between character sets
-B="\x0e"
-N="\x0f"
+B=$'\x0e'
+N=$'\x0f'
 
-set -A info
-set -A keys
-typeset -A keymap
+info=()
+keys=""
+declare -A keymap
 
 HLINE="$B x $N"
-VLINE=$(repeat $MAXLEN echo -n q)
+VLINE=$(printf 'q%.0s' $(seq 1 "$MAXLEN"))
 HIGHLIGHT="$GREEN"
 HIGHLIGHT_NAME="$MAGENTA"
 SCRIPTDIR="/usr/share/grml-quickconfig/"
 
 
 # enable alternate console fonts
-echo -n "(B)0"
+printf '\033(B\033)0'
 
-# set zsh options
-setopt no_nomatch
 # }}}
 
 
 # helper functions {{{
 print_line() {
+    local esc orig_len
     esc=$(printf '\033')
-    ORIG_LEN=$(echo $(printf '%s' "$1" | sed "s#${esc}\[[0-9;]*m##g" | wc -c))
-    echo -n "${BLUE}$HLINE${NORMAL}"
-    echo -n "$1"
-    printf "%$[${MAXLEN}-${ORIG_LEN}-2]s${BLUE}${HLINE}${NORMAL}\n"
+    orig_len=$(printf '%s' "$1" | sed "s#${esc}\[[0-9;]*m##g" | wc -c)
+    printf '%s%s%s' "$BLUE" "$HLINE" "$NORMAL"
+    printf '%s' "$1"
+    printf "%$((MAXLEN - orig_len - 2))s%s%s\n" "" "$BLUE" "${HLINE}$NORMAL"
 }
 
 print_starting_line() {
-    echo $B ${BLUE}l"$VLINE"k${NORMAL} $N
+    printf '%s %sl%sk%s %s\n' "$B" "$BLUE" "$VLINE" "$NORMAL" "$N"
 }
 
 print_closing_line() {
-    echo $B ${BLUE}m"$VLINE"j${NORMAL} $N
+    printf '%s %sm%sj%s %s\n' "$B" "$BLUE" "$VLINE" "$NORMAL" "$N"
 }
 
 print_delim() {
-   echo $B ${BLUE}t"$VLINE"u${NORMAL} $N
+    printf '%s %st%su%s %s\n' "$B" "$BLUE" "$VLINE" "$NORMAL" "$N"
 }
 
 highlight_char() {
-    echo $1 | sed -e "s/$2/$HIGHLIGHT$2$NORMAL/"
+    printf '%s\n' "$1" | sed -e "s/$2/${HIGHLIGHT}$2${NORMAL}/"
 }
 
 print_menu() {
+    local x
     print_starting_line
-    for x in ${info} ; do
-        echo $x
+    for x in "${info[@]}" ; do
+        printf '%s\n' "$x"
     done
     print_closing_line
 }
 
 run() {
-   echo Running Command $*
-   $*
+   echo "Running Command $*"
+   "$@"
 
 }
 
 get_key() {
-    stty -echo ; read -k ${1}?"Press a key: "
+    printf 'Press a key: '
+    read -rsn 1 "$1" </dev/tty
 }
 
 bailout() {
    [ -n "$1" ] && RC=$1 || RC=0
-   [ -n "$2" ] && print "$2" >&2
-   exit $RC
+   [ -n "$2" ] && printf '%s\n' "$2" >&2
+   exit "$RC"
 }
 # }}}
 
-trap bailout 1 2 3 3 6 9 14 15
+trap bailout 1 2 3 6 14 15
 
 # check boot parameter {{{
 get_menu_dir() {
@@ -101,7 +104,7 @@ get_menu_dir() {
       MENUDIR="$SCRIPTDIR/$TARGET"
    fi
 }
-BOOT_PARAM=$(getbootparam menu) || true
+BOOT_PARAM=$(getbootparam menu || true)
 if [ -n "$TARGET" ] ; then
    get_menu_dir "$BOOT_PARAM"
 fi
@@ -109,7 +112,7 @@ if [ -n "$1" ] ; then
    get_menu_dir "$1"
 fi
 
-if [ -z "$MENUDIR" ] ; then
+if [ -z "${MENUDIR:-}" ] ; then
    if [ -d "$SCRIPTDIR/local" ] ; then
       MENUDIR="$SCRIPTDIR/local"
 
@@ -124,32 +127,34 @@ fi
 if ! ls "$MENUDIR"/*.sh &>/dev/null ; then
    bailout 1 "Error: $MENUDIR is empty, exiting."
 fi
-ls ${MENUDIR}/*.sh &>/dev/null || exit 1
-for file in ${MENUDIR}/*.sh ; do
+for file in "$MENUDIR"/*.sh ; do
     LINE=""
     KEY=""
     FUNCTION=""
+    # shellcheck disable=SC2034
     NAME=""
-    . $file
+    # shellcheck disable=SC1090
+    . "$file"
     if display_entry ; then
-        setopt noglob
         if [ -n "$LINE" ] ; then
-           LINE=$(echo "$LINE" | sed 's#\([^\]\)/\([[:alnum:]_-]*\)/#\1${HIGHLIGHT_NAME}\2${NORMAL}#g')
-           LINE=$(echo "$LINE" | sed 's#\([^\]\)^\([[:alnum:]]\)#\1${HIGHLIGHT}\2${NORMAL}#g')
-           LINE=$(echo "$LINE" | sed 's#\\\([^/]\)#\1#g')
-            info+="$(eval $LINE)"
+           LINE=$(printf '%s' "$LINE" | sed 's#\([^\]\)/\([[:alnum:]_-]*\)/#\1'"${HIGHLIGHT_NAME}"'\2'"${NORMAL}"'#g')
+           LINE=$(printf '%s' "$LINE" | sed 's#\([^\]\)^\([[:alnum:]]\)#\1'"${HIGHLIGHT}"'\2'"${NORMAL}"'#g')
+           LINE=$(printf '%s' "$LINE" | sed 's#\\\([^/]\)#\1#g')
+           info+=("$(eval "$LINE" || true)")
         fi
 
-        for k in ${KEY} ; do
-            keymap[$k]=$FUNCTION
-        done
-        keys+=$KEY
-        setopt glob
+        if [ -n "$KEY" ] ; then
+            for k in "${KEY[@]}" ; do
+                keymap[$k]="$FUNCTION"
+            done
+            # shellcheck disable=SC2086,SC2068
+            keys+=$(printf '%s' ${KEY[@]})
+        fi
     fi
 done
 # }}}
 
-if [ -z "$info" ] ; then
+if [ -z "${info[0]:-}" ] ; then
    bailout 1
 fi
 # mainloop {{{
@@ -159,18 +164,18 @@ while : ; do
     echo
     get_key INPUT
     case $INPUT in
-        [qQ$'\n'])
-            echo $INPUT
+        ''|$'\n'|[qQ])
+            printf '%s\n' "$INPUT"
             break
             ;;
         [rR])
-            echo $INPUT
+            printf '%s\n' "$INPUT"
             exec grml-quickconfig
             break
             ;;
-        [${(k)keys}])
-            echo $INPUT
-            eval ${keymap[$INPUT]} || true
+        [${keys}])
+            printf '%s\n' "$INPUT"
+            eval "${keymap[$INPUT]}" || true
             ;;
         *)
             echo "Unknown key"
@@ -183,4 +188,4 @@ done
 # }}}
 
 ## END OF FILE #################################################################
-# vim:foldmethod=marker expandtab ai ft=zsh shiftwidth=3
+# vim:foldmethod=marker expandtab ai ft=bash shiftwidth=3

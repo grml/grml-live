@@ -1,4 +1,5 @@
 # grml-quickonfig module
+# shellcheck shell=bash
 # print the heading
 # shellcheck disable=SC2034
 LINE='print_line "Welcome to grml-quickconfig";
@@ -12,4 +13,4 @@ display_entry() {
 }
 
 ## END OF FILE #################################################################
-# vim:foldmethod=marker expandtab ai ft=zsh shiftwidth=3
+# vim:foldmethod=marker expandtab ai ft=bash shiftwidth=3
