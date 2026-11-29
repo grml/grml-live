@@ -1,4 +1,5 @@
 # netcardconfig module for grml-quickconfig
+# shellcheck disable=SC2034
 LINE='print_line "-> Configure ^ethernet card directly (/netcardconfig/)"'
 KEY=(e)
 FUNCTION='run netcardconfig'

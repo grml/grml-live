@@ -1,4 +1,5 @@
 # language module for grml-quickconfig
+# shellcheck disable=SC2034
 LINE='print_line "Set keyboard layout (/grml-lang/): ^de ^at ^ch e^s ^us"'
 
 typeset -A lang_mapping

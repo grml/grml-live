@@ -1,4 +1,5 @@
 # grml-network module for grml-quickconfig
+# shellcheck disable=SC2034
 LINE='print_line "Configure ^network (/grml-network/)"'
 KEY=(n)
 FUNCTION='run grml-network'

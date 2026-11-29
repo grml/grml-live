@@ -1,6 +1,7 @@
 # grml-info module for grml-quickconfig
+# shellcheck disable=SC2034
 if [ -n "$distri" ] ; then
-  LINE='print_line "Show ^information about $distri (/grml-info/)"'
+  LINE='print_line "Show ^information about '"$distri"' (/grml-info/)"'
 else
   LINE='print_line "Show ^information about Grml (/grml-info/)"'
 fi

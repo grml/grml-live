@@ -1,3 +1,4 @@
+# shellcheck disable=SC2034
 LINE='print_delim'
 KEY=
 FUNCTION=''

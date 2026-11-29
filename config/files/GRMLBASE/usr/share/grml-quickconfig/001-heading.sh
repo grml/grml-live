@@ -1,5 +1,6 @@
 # grml-quickonfig module
 # print the heading
+# shellcheck disable=SC2034
 LINE='print_line "Welcome to grml-quickconfig";
 print_line "Press a highlighted key to perform an action, or press";
 print_line "/Return/ or ^q to go back to the shell, or ^r to refresh.";

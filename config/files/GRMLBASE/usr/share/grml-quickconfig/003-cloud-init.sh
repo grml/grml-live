@@ -1,3 +1,5 @@
+# shellcheck disable=SC2034
+
 # cloud-init not installed/present
 if ! [ -x "$(which cloud-init)" ] ; then
   return 0

@@ -1,9 +1,11 @@
 # window manager module for grml-quickconfig
+# shellcheck disable=SC2034
 LINE='print_line "Start ^x (/grml-x/)"'
 KEY=(x)
 FUNCTION='wm_menu'
 
 display_entry() {
+    # shellcheck disable=SC1091
     . /etc/grml/script-functions
     check4progs grml-x >/dev/null 2>&1
     return $?
