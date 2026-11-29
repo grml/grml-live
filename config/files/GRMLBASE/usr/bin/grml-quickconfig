@@ -28,7 +28,8 @@ keys=""
 declare -A keymap
 
 HLINE="$B x $N"
-VLINE=$(printf 'q%.0s' $(seq 1 "$MAXLEN"))
+VLINE=""
+for ((i = 0; i < MAXLEN; i++)); do VLINE+="q"; done
 HIGHLIGHT="$GREEN"
 HIGHLIGHT_NAME="$MAGENTA"
 SCRIPTDIR="/usr/share/grml-quickconfig/"
@@ -42,12 +43,15 @@ printf '\033(B\033)0'
 
 # helper functions {{{
 print_line() {
-    local esc orig_len
-    esc=$(printf '\033')
-    orig_len=$(printf '%s' "$1" | sed "s#${esc}\[[0-9;]*m##g" | wc -c)
+    local stripped
+    # strip the color codes injected by the highlight step (there are no
+    # others in $1) and measure the visible length, all without forking
+    stripped=${1//"$HIGHLIGHT"/}
+    stripped=${stripped//"$HIGHLIGHT_NAME"/}
+    stripped=${stripped//"$NORMAL"/}
     printf '%s%s%s' "$BLUE" "$HLINE" "$NORMAL"
     printf '%s' "$1"
-    printf "%$((MAXLEN - orig_len - 2))s%s%s\n" "" "$BLUE" "${HLINE}$NORMAL"
+    printf "%$((MAXLEN - ${#stripped} - 2))s%s%s\n" "" "$BLUE" "${HLINE}$NORMAL"
 }
 
 print_starting_line() {
@@ -63,7 +67,8 @@ print_delim() {
 }
 
 highlight_char() {
-    printf '%s\n' "$1" | sed -e "s/$2/${HIGHLIGHT}$2${NORMAL}/"
+    # first-occurrence replacement, as sed without the g flag used to do
+    printf '%s\n' "${1/"$2"/${HIGHLIGHT}$2${NORMAL}}"
 }
 
 print_menu() {
@@ -115,7 +120,6 @@ fi
 if [ -z "${MENUDIR:-}" ] ; then
    if [ -d "$SCRIPTDIR/local" ] ; then
       MENUDIR="$SCRIPTDIR/local"
-
    else
       MENUDIR="$SCRIPTDIR"
    fi
@@ -124,10 +128,13 @@ fi
 # }}}
 
 # load modules {{{
-if ! ls "$MENUDIR"/*.sh &>/dev/null ; then
+shopt -s nullglob
+menu_files=("$MENUDIR"/*.sh)
+shopt -u nullglob
+if [ ${#menu_files[@]} -eq 0 ] ; then
    bailout 1 "Error: $MENUDIR is empty, exiting."
 fi
-for file in "$MENUDIR"/*.sh ; do
+for file in "${menu_files[@]}" ; do
     LINE=""
     KEY=""
     FUNCTION=""
@@ -137,18 +144,31 @@ for file in "$MENUDIR"/*.sh ; do
     . "$file"
     if display_entry ; then
         if [ -n "$LINE" ] ; then
-           LINE=$(printf '%s' "$LINE" | sed 's#\([^\]\)/\([[:alnum:]_-]*\)/#\1'"${HIGHLIGHT_NAME}"'\2'"${NORMAL}"'#g')
-           LINE=$(printf '%s' "$LINE" | sed 's#\([^\]\)^\([[:alnum:]]\)#\1'"${HIGHLIGHT}"'\2'"${NORMAL}"'#g')
-           LINE=$(printf '%s' "$LINE" | sed 's#\\\([^/]\)#\1#g')
-           info+=("$(eval "$LINE" || true)")
+            # highlight the last component of any /path/ and the first
+            # character after ^key, then drop backslash escapes; regexes
+            # live in variables so bash parses them correctly
+            re_path='([^]])(/([[:alnum:]_-]*)/)' re_key='([^]])(\^([[:alnum:]]))'
+            while [[ $LINE =~ $re_path ]] ; do
+                pre=${LINE%%"${BASH_REMATCH[0]}"*}
+                post=${LINE#*"${BASH_REMATCH[0]}"}
+                LINE="${pre}${BASH_REMATCH[1]}${HIGHLIGHT_NAME}${BASH_REMATCH[3]}${NORMAL}${post}"
+            done
+            while [[ $LINE =~ $re_key ]] ; do
+                pre=${LINE%%"${BASH_REMATCH[0]}"*}
+                post=${LINE#*"${BASH_REMATCH[0]}"}
+                LINE="${pre}${BASH_REMATCH[1]}${HIGHLIGHT}${BASH_REMATCH[3]}${NORMAL}${post}"
+            done
+            LINE=${LINE//\\[^\/]/}
+            info+=("$(eval "$LINE" || true)")
         fi
 
         if [ -n "$KEY" ] ; then
+            joined=""
             for k in "${KEY[@]}" ; do
                 keymap[$k]="$FUNCTION"
+                joined+=$k
             done
-            # shellcheck disable=SC2086,SC2068
-            keys+=$(printf '%s' ${KEY[@]})
+            keys+=$joined
         fi
     fi
 done
