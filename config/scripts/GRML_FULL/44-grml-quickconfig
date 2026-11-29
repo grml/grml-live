@@ -19,7 +19,6 @@ for plugin in \
     020-delim.sh \
     025-info.sh \
     030-wm.sh \
-    035-menu.sh \
     040-grml-debootstrap.sh \
 ; do
     fcopy -m root,root,0755 -v /usr/share/grml-quickconfig/"${plugin}"
