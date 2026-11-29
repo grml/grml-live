@@ -1,0 +1,29 @@
+#!/bin/bash
+# Filename:      ${GRML_FAI_CONFIG}/scripts/GRML_FULL/44-grml-quickconfig
+# Purpose:       install grml-quickconfig plugins
+# Authors:       grml-team (grml.org), (c) Michael Prokop <mika@grml.org>
+# Bug-Reports:   see http://grml.org/bugs/
+# License:       This file is licensed under the GPL v2 or any later version.
+################################################################################
+
+set -u
+set -e
+
+for plugin in \
+    001-heading.sh \
+    002-ipaddr.sh \
+    003-cloud-init.sh \
+    005-language.sh \
+    010-network.sh \
+    015-netcardconfig.sh \
+    020-delim.sh \
+    025-info.sh \
+    030-wm.sh \
+    035-menu.sh \
+    040-grml-debootstrap.sh \
+; do
+    fcopy -m root,root,0755 -v /usr/share/grml-quickconfig/"${plugin}"
+done
+
+## END OF FILE #################################################################
+# vim:ft=sh expandtab ai tw=80 tabstop=4 shiftwidth=2
