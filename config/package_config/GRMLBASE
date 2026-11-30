@@ -20,7 +20,6 @@ grml-debootstrap
 grml-etc-core
 grml-hwinfo
 grml-keyring
-grml-quickconfig
 grml-tips
 hdparm
 hwinfo

@@ -1,0 +1,191 @@
+#!/bin/bash
+# Filename:      grml-quickconfig
+# Purpose:       get fast access to some basic grml-scripts
+# Authors:       Grml Team <team@grml.org>
+# Bug-Reports:   see http://grml.org/bugs/
+# License:       This file is licensed under the GPL v2.
+################################################################################
+
+set -e
+
+# shellcheck disable=SC1091
+. /etc/grml/script-functions
+if ! checkbootparam 'nocolor'; then
+    # shellcheck disable=SC1091
+    . /etc/grml_colors
+fi
+
+# variable setup {{{
+# maximum line length
+MAXLEN=60
+
+# switch between character sets
+B=$'\x0e'
+N=$'\x0f'
+
+info=()
+keys=""
+declare -A keymap
+
+HLINE="$B x $N"
+VLINE=$(printf 'q%.0s' $(seq 1 "$MAXLEN"))
+HIGHLIGHT="$GREEN"
+HIGHLIGHT_NAME="$MAGENTA"
+SCRIPTDIR="/usr/share/grml-quickconfig/"
+
+
+# enable alternate console fonts
+printf '\033(B\033)0'
+
+# }}}
+
+
+# helper functions {{{
+print_line() {
+    local esc orig_len
+    esc=$(printf '\033')
+    orig_len=$(printf '%s' "$1" | sed "s#${esc}\[[0-9;]*m##g" | wc -c)
+    printf '%s%s%s' "$BLUE" "$HLINE" "$NORMAL"
+    printf '%s' "$1"
+    printf "%$((MAXLEN - orig_len - 2))s%s%s\n" "" "$BLUE" "${HLINE}$NORMAL"
+}
+
+print_starting_line() {
+    printf '%s %sl%sk%s %s\n' "$B" "$BLUE" "$VLINE" "$NORMAL" "$N"
+}
+
+print_closing_line() {
+    printf '%s %sm%sj%s %s\n' "$B" "$BLUE" "$VLINE" "$NORMAL" "$N"
+}
+
+print_delim() {
+    printf '%s %st%su%s %s\n' "$B" "$BLUE" "$VLINE" "$NORMAL" "$N"
+}
+
+highlight_char() {
+    printf '%s\n' "$1" | sed -e "s/$2/${HIGHLIGHT}$2${NORMAL}/"
+}
+
+print_menu() {
+    local x
+    print_starting_line
+    for x in "${info[@]}" ; do
+        printf '%s\n' "$x"
+    done
+    print_closing_line
+}
+
+run() {
+   echo "Running Command $*"
+   "$@"
+
+}
+
+get_key() {
+    printf 'Press a key: '
+    read -rsn 1 "$1" </dev/tty
+}
+
+bailout() {
+   [ -n "$1" ] && RC=$1 || RC=0
+   [ -n "$2" ] && printf '%s\n' "$2" >&2
+   exit "$RC"
+}
+# }}}
+
+trap bailout 1 2 3 6 14 15
+
+# check boot parameter {{{
+get_menu_dir() {
+   local TARGET="$1"
+   if [ -d "./$TARGET" ] ; then
+      MENUDIR="./$TARGET"
+   elif [ -d "$SCRIPTDIR/$TARGET" ] ; then
+      MENUDIR="$SCRIPTDIR/$TARGET"
+   fi
+}
+BOOT_PARAM=$(getbootparam menu || true)
+if [ -n "$TARGET" ] ; then
+   get_menu_dir "$BOOT_PARAM"
+fi
+if [ -n "$1" ] ; then
+   get_menu_dir "$1"
+fi
+
+if [ -z "${MENUDIR:-}" ] ; then
+   if [ -d "$SCRIPTDIR/local" ] ; then
+      MENUDIR="$SCRIPTDIR/local"
+
+   else
+      MENUDIR="$SCRIPTDIR"
+   fi
+fi
+
+# }}}
+
+# load modules {{{
+if ! ls "$MENUDIR"/*.sh &>/dev/null ; then
+   bailout 1 "Error: $MENUDIR is empty, exiting."
+fi
+for file in "$MENUDIR"/*.sh ; do
+    LINE=""
+    KEY=""
+    FUNCTION=""
+    # shellcheck disable=SC2034
+    NAME=""
+    # shellcheck disable=SC1090
+    . "$file"
+    if display_entry ; then
+        if [ -n "$LINE" ] ; then
+           LINE=$(printf '%s' "$LINE" | sed 's#\([^\]\)/\([[:alnum:]_-]*\)/#\1'"${HIGHLIGHT_NAME}"'\2'"${NORMAL}"'#g')
+           LINE=$(printf '%s' "$LINE" | sed 's#\([^\]\)^\([[:alnum:]]\)#\1'"${HIGHLIGHT}"'\2'"${NORMAL}"'#g')
+           LINE=$(printf '%s' "$LINE" | sed 's#\\\([^/]\)#\1#g')
+           info+=("$(eval "$LINE" || true)")
+        fi
+
+        if [ -n "$KEY" ] ; then
+            for k in "${KEY[@]}" ; do
+                keymap[$k]="$FUNCTION"
+            done
+            # shellcheck disable=SC2086,SC2068
+            keys+=$(printf '%s' ${KEY[@]})
+        fi
+    fi
+done
+# }}}
+
+if [ -z "${info[0]:-}" ] ; then
+   bailout 1
+fi
+# mainloop {{{
+while : ; do
+    echo
+    print_menu
+    echo
+    get_key INPUT
+    case $INPUT in
+        ''|$'\n'|[qQ])
+            printf '%s\n' "$INPUT"
+            break
+            ;;
+        [rR])
+            printf '%s\n' "$INPUT"
+            exec grml-quickconfig
+            break
+            ;;
+        [${keys}])
+            printf '%s\n' "$INPUT"
+            eval "${keymap[$INPUT]}" || true
+            ;;
+        *)
+            echo "Unknown key"
+            echo
+            ;;
+
+        esac
+
+done
+# }}}
+
+## END OF FILE #################################################################
+# vim:foldmethod=marker expandtab ai ft=bash shiftwidth=3
