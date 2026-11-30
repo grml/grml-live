@@ -31,7 +31,6 @@ wms=(
   [e]=evilwm
   [f]=fluxbox
   [v]=fvwm
-  [2]=fvwm2
   [c]=fvwm-crystal
   [3]=i3
   [j]=jwm
@@ -39,10 +38,7 @@ wms=(
   [k]=pekwm
   [r]=ratpoison
   [t]=twm
-  [9]=w9wm
   [w]=windowlab
-  [i]=wmii
-  [n]=wm-ng
   )
 # }}}
 
