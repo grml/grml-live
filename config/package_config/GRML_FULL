@@ -41,7 +41,6 @@ espeakup
 # deploy on remote sites
 openvpn
 ppp
-pppoeconf
 
 # disk subsystems support/debugging
 array-info
@@ -147,9 +146,7 @@ ethstatus
 ethtool
 hostapd
 hping3
-ifenslave
 iftop
-ifupdown
 ipcalc
 iperf
 iperf3

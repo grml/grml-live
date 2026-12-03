@@ -25,7 +25,6 @@ util-linux
 
 # deploy on remote sites
 ppp
-pppoeconf
 
 # disk subsystems support/debugging
 cryptsetup
@@ -77,8 +76,6 @@ atftp
 bridge-utils
 cloud-init
 ethtool
-ifenslave
-ifupdown
 iperf3
 iproute2
 iptstate
