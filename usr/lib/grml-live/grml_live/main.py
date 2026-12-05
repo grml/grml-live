@@ -443,6 +443,10 @@ def _main(argv: list[str]) -> int:
         logkit.error(f"dpkg architecture {arch!s} not supported.")
         return 1
 
+    if not args.classes.isupper():
+        logkit.error(f"Not all classes are in uppercase. {args.classes}")
+        return 1
+
     short_name = strip_unsafe_chars(args.grml_name)
 
     if args.grml_live_action == build_facts.GrmlLiveAction.IMAGE_CREATE:
