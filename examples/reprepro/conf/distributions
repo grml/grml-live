@@ -1,11 +1,11 @@
 Origin: Debian
 Label: Debian-All
-Codename: bookworm
-Description: Debian bookworm mirror
+Codename: trixie
+Description: Debian trixie mirror
 Architectures: amd64 source
 Components: main contrib non-free non-free-firmware
 Contents: .gz
-Update: - debian-bookworm
+Update: - debian-trixie
 Tracking: minimal
-Log: bookworm
+Log: trixie
 # SignWith: ...
