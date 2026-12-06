@@ -67,7 +67,15 @@ $ROOTCMD apt-get --yes --mark-auto -u install build-essential linux-image-"${arc
 # Remove all but the latest kernel (TODO: support passing in the desired
 # kernel version by configuration variable instead of using the latest):
 echo "$0: Removing all kernel packages except the latest one, if any."
-for kernelversion in $($ROOTCMD sh -c 'cd /boot; ls -rt vmlinuz-*' | sed 's/^vmlinuz-//;$d'); do
+# The single quotes are intentional: the expressions must be evaluated by
+# zsh, not this shell
+# shellcheck disable=SC2016
+for kernelversion in $($ROOTCMD zsh -e -c 'cd /boot && {
+		setopt extendedglob
+		kernels=(vmlinuz-*(NOm))
+		kernels=(${kernels#vmlinuz-})
+		print -rl -- $kernels[1,-2]
+	}'); do
 	echo "$0: Removing obsolete kernel version $kernelversion"
 	$ROOTCMD apt-get --yes --purge remove "linux-.*$kernelversion.*"
 done
@@ -81,6 +89,15 @@ if $ROOTCMD apt-get --yes --mark-auto -u install pahole; then
 else
 	$ROOTCMD apt-get --mark-auto --yes -u install dwarves
 	pahole=dwarves
+fi
+
+# zgenhostid from zfsutils-linux 2.4.5+ needs /dev/urandom to generate the
+# hostid, which won't be available in a restricted chroot; so pre-generate
+# hostid instead -- but leave it alone if it looks fine (same test as
+# zfsutils-linux.postinst)
+if ! $ROOTCMD test -f /etc/hostid || [ "$($ROOTCMD stat -c %s /etc/hostid)" -lt 4 ]; then
+	echo "$0: Generating zfs hostid inside the chroot."
+	dd if=/dev/urandom bs=4 count=1 status=none | $ROOTCMD dd of=/etc/hostid status=none
 fi
 
 echo "$0: Installing zfs-dkms itself."
