@@ -74,6 +74,7 @@ mmdebstrap
 
 # networking
 atftp
+avahi-daemon
 bridge-utils
 cloud-init
 ethtool
