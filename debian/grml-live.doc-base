@@ -6,5 +6,5 @@ Abstract: grml-live is a build framework based on FAI for generating a
 Section: Debian
 
 Format: HTML
-Index: /usr/share/doc/grml-live/grml-live.html
+Index: /usr/share/doc/grml-live/grml-live.8.html
 Files: /usr/share/doc/grml-live/grml-live*.html
