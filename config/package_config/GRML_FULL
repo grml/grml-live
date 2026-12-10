@@ -182,6 +182,7 @@ ser2net
 sipcalc
 snmp
 socat
+ssh-import-id
 ssmping
 tcpdump
 tcptraceroute

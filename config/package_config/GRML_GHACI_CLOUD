@@ -9,7 +9,9 @@ linux-image-arm64
 PACKAGES install AMD64
 cloud-init
 linux-image-cloud-amd64
+ssh-import-id
 
 PACKAGES install ARM64
 cloud-init
 linux-image-cloud-arm64
+ssh-import-id
