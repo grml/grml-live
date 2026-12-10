@@ -5,6 +5,7 @@
 PACKAGES install
 cloud-init
 locales
+ssh-import-id
 vim-tiny
 
 PACKAGES install AMD64

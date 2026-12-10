@@ -94,6 +94,7 @@ openssh-client-ssh1
 rdnssd
 rfkill
 ser2net
+ssh-import-id
 tcpdump
 telnet
 tsocks
