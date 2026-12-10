@@ -1,3 +1,245 @@
+grml-live (0.58.0) grml-testing; urgency=medium
+
+  [ Michael Prokop ]
+  * Misc:
+    - [de8a17b] config/scripts/GRMLBASE/98-clean-chroot: drop check
+      for kernel configs
+    - [bfe5f63] GRUB: fix *_options.cfg file handling. Thanks to
+      Chris Hofstaedtler
+    - [4af2246] autoconfig: fix md5sum handling in testcd boot option
+    - [2a0f42d] grml2ram: ensure also /tmp has enough free space
+    - [472e3d6] autoconfig: be quiet in testcd checksum reporting
+    - [eff349c] grub: don't rely on $prefix for locating our config files
+      when loopback-booted. Thanks to Holger Wansing for the bug report
+      (#1152061)
+    - [b548900] ttys: replace GNU screen with tmux
+    - [f679419] GRMLBASE/33-aptsetup: include timestamp in snapshot
+      repository URL
+  * SecureBoot related changes:
+    - [a90844b] update debugging hints in grub.cfg
+    - [c81eed7] read secureboot/grub.cfg also from main GRUB
+      configuration
+    - [08a47ea] fix prefix setting
+  * Cloud init support:
+    - [786b388] Add cloud-init support. Thanks to Chris Hofstaedtler
+    - [2ac3880] GRMLBASE: cloud-init: enable missing modules in cloud.cfg
+  * Software related changes:
+    - [aca2deb] remove restic from GRML_FULL (not available in forky)
+
+  [ dependabot[bot] ]
+  * Misc ci(deps) bumps for docker + actions
+
+  [ Chris Hofstaedtler ]
+  * Software related changes:
+    - [b489a13] add QEMU EFI boot firmware to GRML_FULL
+    - [4c1c369] add pydf to GRML_FULL
+    - [06bbb81] replace mawk with gawk in GRML_FULL, GRML_SMALL
+    - [631e3d3] add moreutils to GRML_FULL
+    - [41d7605] remove tmate from GRML_SMALL, GRML_FULL
+    - [6fdbc32] add clustershell to GRML_FULL. Thanks to
+      Martin Karresand <martin@karresand.se>
+    - [051ab15] explicitly add dialog+iptables to GRMLBASE
+    - [680f04f] replace iotop with iotop-c
+  * Misc:
+    - [1d1a6d2] grml-live: remove deprecated options -S, -t, -V
+    - [b77cbe1] grml-live: remove -z, SQUASHFS_OPTIONS
+    - [77e7d64] grml-live: simplify showing SQUASHFS_OPTIONS in output
+    - [cd9cad3] GRUB setup: merge scripts/GRMLBASE/45-grub-images into
+      media-scripts 31-grub
+    - [26b507c] grml-live: remove NO_BOOTID flag
+    - [5a5c5cd] grml-live: remove NO_ADDONS flag
+    - [c052fa7] grml-live: remove SQUASHFS_EXCLUDES_FILE setting
+    - [58e75bb] memtest: install IA32 EFI binaries
+    - [7001cce] Drop support for i386 architecture
+    - [450c32b] zsh completion: remove removed options, values
+    - [d0320e9] grml-live: remove support for PRESERVE_LOGFILE
+    - [0f14f6a] grml-live: remove support for overriding program names
+    - [cc334b4] grml-live: remove removed options from getopts
+    - [9a903de] grml-live: remove option -a (ARCH)
+    - [aafa5ac] grml-live: drop options -n, -N, -Q
+    - [8ae5e98] grml-live: remove option -U (CHOWN_USER)
+    - [22a8078] Axe save-config, restore-config
+    - [75e0986] Move writing /etc/grml_live_version into a GRMLBASE script
+    - [8a9535e] Split intarget tools into a separate module
+    - [cf4768d] grml-live: abort if GRML_FAI_CONFIG is empty/absent
+    - [ba3aa6e] config: squashfs-exclude toplevel /grml-live directory
+    - [3855336] grml-live: ignore ldconfig cache using squashfs-excludes
+    - [9233293] grml-live: prevent combining -b/-B/-u
+    - [922be7b] grml-live: reword -b and -B option help text
+    - [444db3b] grml-live: require -b/-B/-u with existing chroot
+    - [2f74832] grml-live: remove leftover mention of -N option
+    - [ec4147c] grml-live: remove more useless test -n checks
+    - [1097732] grml-live: remove checks for unset CLASSES/OUTPUT
+    - [d7f95ff] grml-live: drop MIRROR_DIRECTORY support
+    - [7aacd73] GRMLBASE: stop running depmod
+    - [85422a3] build-driver: leave grml_cd, grml_chroot alone, stop
+      using -A
+    - [d6acc1d] grml-live: remove -A option (CLEAN_ARTIFACTS)
+    - [f02c1f9] grml-live: remove RELEASE_INFO68, SQUASHFS_NAME20
+    - [f69ad04] minifai: ignore uv.lock
+    - [b3dd443] grml-live: stop chown-ing $LOGFILE
+    - [765bf10] build-driver: show tmpdir, build_dir
+    - [6c96f5b] build-driver: use sudo to drive apt in CI
+    - [60a94e7] grml-live: prevent running as root
+    - [315e5cf] build-driver: make build_dir,tmp_dir public
+    - [6b00aff] minifai: introduce unshared_helper service, provide /proc
+    - [59899ee] minifai: run apt-mark from mmdebstrap userns
+    - [19e50d9] minifai: delete keyring_tempfile from within mmdebstrap
+      userns
+    - [e61f4bd] grml-live: move store_logfiles to minifai
+    - [ac97dc9] grml-live: stop capping mtime for files inside squashfs
+    - [7e4d30c] grml-live: call minifai with OUTPUT instead of CHROOT_OUTPUT
+    - [57c20cb] grml-live: move media-files copying into minifai
+    - [5477a19] minifai: parse grml-live configdump
+    - [2c256e6] minifai: put calling-user mapped uid/gid into constants
+    - [5b5976b] grml-autoconfig.1: fix name of included file
+    - [423f554] grml-autoconfig.1: merge current.adoc into the source
+    - [6cc0d93] grml-live: move mksquashfs to minifai
+    - [9e47ad7] grml-live: move md5sums file creation to minifai
+    - [f088de8] grml-live: move create_sources_package to minifai
+    - [e06c7c4] grml-live: mark data for CONFIGDUMP
+    - [df3fe18] minifai: clamp grml_cd files outside of userns
+    - [d03bbc0] build-driver: use -C,-D instead of env vars
+    - [ac19c6b] minifai: abort early if (parent-)directories are not o+x
+    - [982e64b] grml-live: stop mentioning fai in output
+    - [8b8a673] grml-live: move ISO build to minifai
+    - [7f8651b] grml-live: move grml_cd timestamp capping to minifai
+    - [77b13e9] grml-live: move CHROOT_INSTALL support to minifai
+    - [7790e83] grml-live: move buildinfo.json writing into minifai
+    - [763106f] grml-live: document subuid/subgid requirement
+    - [742e436] grml-live: move ISO extraction to minifai
+    - [684c326] minifai: make startup output nicer
+    - [4648e6e] grml-live: expose ISO_NAME to minifai
+    - [3f26b19] tests: stop testing on different host OS versions (docker)
+    - [2e0b85e] minifai: abort early if unshared helper does not start
+    - [22ceae7] grml-live: move create_netboot_package to minifai
+    - [0c0ac21] grml-live: drop now unused cap_timestamps function
+    - [c371961] grml-live: default GRML_FAI_CONFIG to source/config if
+      running from source
+    - [4ddba06] minifai: allow netboot and grml_isos to exist
+    - [4d45bb0] grml-live: check /etc/os-release over /etc/debian_version
+    - [ecbdc69] build-driver: allow skipping debian dependency installation
+    - [86617eb] cheatcodes: decouple boot parameters from isolinux section
+    - [1f84eab] cheatcodes: remove vnc* options
+    - [04ead49] cheatcodes: remove isolinux bootprompt options
+    - [077f3d3] minifai socket helper: reliably send all bytes
+    - [16e2607] unshared_helper: fix message framing on socket
+    - [f85663b] minifai: kill unshared helper subprocess on failure
+    - [1b0577f] minifai: fix policy-rc.d cleanup
+    - [0b96a6e] minifai: show exception text in policy-rc.d cleanup warning
+    - [3df9854] minifai: correctly clean up socket tempdirs
+    - [d59ede2] Move class TOR into new config layout
+    - [f7f552d] minifai: write filesystem.module file
+    - [e947e28] minifai: split check_dir_usable out into file_ops
+    - [eaa59a0] minifai: fix --aptopt quote balancing
+    - [d5008ed] minifai: convert extract_iso to take BuildConfiguration
+    - [d03a593] minifai: convert _run_tasks to take BuildConfiguration
+    - [adf7409] minifai: dedup sha256 invocation code
+    - [73a7079] minifai: extract_iso: fix crash in error handler
+    - [64f30f9] minifai: convert xorriso,mksquashfs users to take
+     BuildConfiguration
+    - [1ee1372] grml-live: replace main script with python
+    - [0d7b080] minifai: add some type annotations
+    - [aeb5afe] grml-live: bump ruff version
+    - [4d04919] grml-live: replace command line and temporarily break
+      workflows
+    - [09a43f7] grml-live: fix alignment in show_build_config
+    - [9158925] grml-live: add work directory to show_build_config
+    - [43991ab] grml-live: honor TMPDIR for work_directory
+    - [2428a15] build-driver: honor TMPDIR for changelog git workspace
+    - [5cbeb59] grml2ram: remove support for pre-2018 live-boot
+    - [9555440] grml2ram: support usr-merged live-boot mount point
+    - [7fe3574] grml2ram: stop using /etc/mtab compat symlink
+    - [34616c9] grml2ram: accept mawk in place of gawk
+    - [ad9ce0c] GRMLBASE: drop support for old /boot/addons from
+      grml-live-grml
+    - [882fcba] grml-cheatcodes: document vga= is only for legacy boot
+    - [946f972] scripts: remove unused generate_netboot_package.sh script
+    - [d5ce109] GRMLBASE: drop syslinux/pxelinux
+    - [5364269] GRMLBASE: stop echoing GRML_FAI_CONFIG in a message
+    - [e979ccd] grml-live: stop setting GRML_FAI_CONFIG
+    - [e4ecf76] grml-live: remove skiptask tool
+    - [b47613e] grml-live: fix passing --aptopt to mmdebstrap once more
+    - [d814c9f] grml-live: add --on-error-shell option
+    - [75ebcb3] grml-live: create temporary directory with prefix "gl"
+    - [6dccb45] GRMLBASE: remove grub/openvz workarounds
+    - [ab52d94] grml-live: slightly improve log messages
+    - [87880cc] grml-live: remove unused helper functions
+    - [dc87a46] grml-live: stop identifying ourselves as minifai
+    - [7adb365] grml-live: remove extra newline in build config output
+    - [ed948c2] grml-live: remove more FAI mentions
+    - [9aebcf2] grml-live: remove useless -h from "main" help
+    - [67c7a36] grml-live: update help text and local doc location
+    - [5539bec] grml-live: remove incorrect comment
+    - [dca329d] grml-live: remove unshared_helper debug message
+    - [3f4f15d] grml-live: improve run_program debug message
+    - [f878162] grml-live: fix crash in extract_iso error paths
+    - [3202f38] grml-live: stop leaking sockets into subprocesses
+    - [65373e2] grml-live: give the internal sockets unique names
+    - [11ef80d] grml-live: colorize output when possible
+    - [0b46f41] grml-live: silence /dev/pts warning from apt
+    - [a829896] grml-live: hint user how to enter the chroot in the error
+      shell
+    - [67b8a1c] grub: avoid setting findiso= if iso_path is empty
+    - [d8aa3b4] grml-live: validate iso_name (-i) more strictly
+    - [8395e46] grml-live: avoid unsupported chars in ISO publisher string
+    - [6d0b212] grml-live: construct ISO volume label before starting
+    - [211f89d] grml-live: optimize data in ISO volume label
+    - [ff971ab] grml-live: ensure /dev/fd is setup inside chroot
+    - [63053ad] GRMLBASE: replace /etc/os-release in 42-branding with
+      Grml data
+    - [8618f29] GRMLBASE: update skel screenrc for screen v5
+    - [505d243] 42-branding: identify ourselves as ID_LIKE=debian
+    - [1ee0d3d] cheatcodes: update mkpasswd example to use sha-512
+    - [e0c6204] minifai: hopefully fix UEFI boot on some platforms
+    - [c07caa4] grub: remove /etc/init.d reference from services=
+      description
+    - [ae0a517] grub: remove home= boot option
+    - [7086051] grub: update outdated device names in config examples
+    - [d6d95ae] grub: update kernel documentation path for md/RAID
+    - [e7a1a7c] GRMLBASE: remove portmap leftovers
+    - [cc161d5] Revert "cheatcodes: remove vnc* options"
+    - [87d1eb3] grml-cheatcodes: fix vnc text
+    - [2cc4865] vnc: fix x11vnc startup
+    - [d8aaa04] 42-branding: swap ID and NAME
+    - [daae642] d/copyright: fix path
+    - [afdeaee] debnet,grml-sniff,grml-vnet: convert and install manpages
+    - [ac8e430] grml-vnet: fix SC2086
+    - [a1be44b] net-functions: drop unused getLanDevices function
+    - [99967f3] grml-router: inline defaultGWDev from net-functions
+    - [9177789] grml-network: drop ISDN
+    - [8259e00] grml-network scripts: appease shellcheck
+    - [5cfb435] grml-ap: inline functions from net-functions
+    - [ed2d09a] grml-bridge: port from brctl to iproute2
+    - [8829225] grml-sniff: port from brctl to iproute2
+    - [ec3793a] GHA: add commit hash to artifact and (repacked) ISO names
+    - [ff0d1f2] grml-quickconfig: port to bash
+    - [24de2b0] grml-quickconfig: initial shellcheck markings
+    - [15a517f] grml-quickconfig: add some plugins to CI build
+    - [9c180c8] grml-quickconfig: avoid calling programs, favor builtins
+    - [132a593] grml-quickconfig: drop 035-menu
+    - [0575d6d] grml-quickconfig: skip 030-wm on GRML_SMALL
+    - [80dbc32] grml-quickconfig/030-wm: drop programs absent in unstable
+    - [d86b9f1] GRUB: quote filenames in help.cfg
+    - [5167da3] GRUB: fix grml_cfgdir being unset in help.cfg
+
+  [ Christopher Bock ]
+  * [e1c9921] format /boot/grub/help/cheatcodes.txt
+  * [52530ea] completion: add forky to suites
+  * [337bdc6] Update config/hooks/ZFS/instsoft
+  * [d458d80] Update usage examples
+  * [3b0c3a4] errorshell: propose grml-chroot in favour of chroot if
+    available.
+  * [79a6b62] minifai: make sure provided classes are all in uppercase
+  * [8f4778f] example/reprepo: update snapshot url and release
+
+  [ András Korn ]
+  * [4096707] ZFS class: fix build failure with openzfs 2.4.5 and
+    improve robustness
+  * [8194f85] ZFS: generate a random /etc/hostid on every boot
+
+ -- Michael Prokop <mika@grml.org>  Thu, 10 Dec 2026 13:23:42 +0100
+
 grml-live (0.57.0) grml-testing; urgency=medium
 
   [ Michael Prokop ]

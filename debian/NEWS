@@ -1,3 +1,28 @@
+grml-live (0.58.0) unstable; urgency=medium
+
+  grml-live was redesigned and rewritten, to serve the Grml team needs
+  better. Important changes follow:
+
+  Users should run grml-live from the git checkout. This allows for
+  simpler execution and cusomization of the build process and thus
+  the resulting Grml ISO.
+
+  Command line parameters were completely redone. Please run
+    ./grml-live --help
+  to familiarise yourself with the new syntax. Currently only
+  from-scratch ISO builds and updates to existing ISOs are supported.
+  Keeping a grml_chroot around and updating it is not yet possible.
+
+  The build scripts are now better contained; for this, grml-live
+  uses Linux user namespaces. You should now run grml-live as a normal
+  user, with `subuid` assignments.
+
+  For background, see https://github.com/grml/grml-live/issues/267 +
+  https://github.com/grml/grml-live/issues/559 for the idea and design
+  goal.
+
+ -- Michael Prokop <mika@grml.org>  Thu, 10 Dec 2026 13:30:25 +0100
+
 grml-live (0.54.0) unstable; urgency=medium
 
   Class (option -c) handling has changed
