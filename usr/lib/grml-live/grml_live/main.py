@@ -324,6 +324,7 @@ def sanitize_env():
     # Clean up the process environment. To the benefit of our child processes.
     os.environ["LANG"] = "C"
     os.environ["LC_ALL"] = "C"
+    os.environ["PATH"] = os.defpath + os.pathsep + "/usr/sbin:/sbin"
     for key in ["GRML_LIVE_VERSION", "TMPDIR"]:
         if key in os.environ:
             del os.environ[key]
@@ -622,7 +623,7 @@ def _main(argv: list[str]) -> int:
                     logkit.error("build failed, spawning unshared(!) bash for you to inspect build files")
                     print(f"Work directory is: {build_config.work_directory}")
                     print(f"Chroot directory is: {build_config.grml_chroot_dir}")
-                    chrootcmd = "grml-chroot" if subprocess.getstatusoutput("grml-chroot --h")[0] == 0 else "chroot"
+                    chrootcmd = "grml-chroot" if shutil.which("grml-chroot") else "chroot"
                     print(f'Use "/usr/sbin/{chrootcmd} {build_config.grml_chroot_dir}" to enter the chroot if needed')
                     try:
                         minifai.run_x(["/bin/bash", "-i"], unshared=True, cwd=work_directory)
