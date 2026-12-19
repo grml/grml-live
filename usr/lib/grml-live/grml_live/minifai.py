@@ -558,11 +558,15 @@ def install_base(conf_dir: Path, chroot_dir: Path, classes: list[str], debian_su
         mirror_url,
     ]
 
+    apt_opts: list[str] = []  # not to be escaped any further
     if os.environ.get("GRML_LIVE_DEBUG_APT", "") != "":
-        args.insert(1, f"--aptopt={APT_DEBUG_ACQUIRE}")
-        args.insert(1, "--chrooted-customize-hook=rm /etc/apt/apt.conf.d/99mmdebstrap")
+        apt_opts.append(APT_DEBUG_ACQUIRE)
     if os.environ.get("APT_PROXY", "") != "":
-        args.insert(1, '--aptopt=Acquire::http { Proxy "' + os.environ["APT_PROXY"] + '"; }')
+        apt_opts.append('Acquire::http { Proxy "' + os.environ["APT_PROXY"] + '"; }')
+    if apt_opts:
+        for apt_opt in apt_opts:
+            args.insert(1, f"--aptopt={apt_opt}")
+        args.insert(1, "--chrooted-customize-hook=rm /etc/apt/apt.conf.d/99mmdebstrap")
 
     run_x(args)
 
