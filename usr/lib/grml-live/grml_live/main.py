@@ -117,7 +117,7 @@ Usage examples:
   %(prog)s image-create
   %(prog)s image-create -c GRML_FULL my-grml-output-dir
   %(prog)s image-create -c GRML_FULL -i grml_0.0-1.iso -v 0.0-1 my-grml-output-dir
-  %(prog)s image-create -c GRML_FULL -s stable -r grml-ftw my-grml-output-dir
+  %(prog)s image-create -c GRML_FULL -s testing -r grml-ftw my-grml-output-dir
 
 More details:
 
@@ -227,7 +227,7 @@ Please send your bug reports and feedback to the grml-team: https://grml.org/bug
             dest="debian_suite",
             metavar="SUITE",
             default="testing",
-            help="Debian suite/release, like: stable, testing, unstable",
+            help="Debian suite/release, like: testing, unstable, forky",
         )
         subparser.add_argument("--secure-boot", action="store_true", help="Enable Secure Boot using Debian method")
         subparser.add_argument(
