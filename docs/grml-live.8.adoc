@@ -178,8 +178,8 @@ the class "RELEASE".
   -s **SUITE**::
 
 Specify the Debian suite you want to use for your live-system. If unset defaults
-to "testing". Supported values are: stable, testing, unstable (or their
-corresponding release names like "trixie").
+to "testing". Supported values are: testing, unstable and release code names
+like "trixie".
 
   --secure-boot::
 

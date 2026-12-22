@@ -38,7 +38,7 @@ _grmllive_suites() { #{{{
   local -a suites
 
   suites=(
-    stable testing unstable bookworm sid trixie forky
+    testing unstable sid bookworm trixie forky
   )
   _wanted list expl 'Debian suite' compadd ${expl} -- ${suites}
 }
