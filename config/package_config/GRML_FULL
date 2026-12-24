@@ -58,7 +58,6 @@ multipath-tools
 ncdu
 nocache
 nvme-cli
-scsitools
 sdparm
 sg3-utils
 smartmontools
