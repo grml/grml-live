@@ -1195,7 +1195,6 @@ def build(config: build_facts.BuildConfiguration):
         traceback.print_exc()
         rc = 2
 
-    logkit.info(f"grml-live builder exiting with exit code {rc}")
     return rc
 
 
