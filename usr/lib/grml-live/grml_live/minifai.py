@@ -455,7 +455,7 @@ def policy_rcd(chroot_dir: Path, unshared_service: UnsharedService):
             )
 
             if have_marker:
-                logkit.info(f" Cleaning up {program}")
+                logkit.info(f"Cleaning up {program}")
                 unshared_service.run(unshared_helper.unlink(program))
             else:
                 logkit.info(f"Not cleaning up {program} - our marker went missing")
