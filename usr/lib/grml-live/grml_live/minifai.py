@@ -34,6 +34,10 @@ class ProgramStartFailed(Exception):
     pass
 
 
+class AptInstallFailed(Exception):
+    pass
+
+
 @dataclass(kw_only=True)
 class ChrootBuildDirectories:
     # xxx_inside is always the path _inside_ the chroot ("relative", if chrooted).
@@ -161,12 +165,18 @@ def chrooted_apt_install(chroot_dir: Path, install_list: list[str]):
     ]
     if os.environ.get("GRML_LIVE_DEBUG_APT", "") != "":
         args.insert(1, f"-o{APT_DEBUG_ACQUIRE}")
-    run_chrooted(
-        chroot_dir,
-        args,
-        env=env,
-        stdin=subprocess.DEVNULL,
-    )
+    try:
+        run_chrooted(
+            chroot_dir,
+            args,
+            env=env,
+            stdin=subprocess.DEVNULL,
+        )
+    except subprocess.CalledProcessError as except_inst:
+        if except_inst.returncode == 100:
+            logkit.error(f"APT failed installing packages (see above): {' '.join(install_list)}")
+            raise AptInstallFailed("APT failed with exit code 100") from None
+        raise
 
 
 def chrooted_debconf_set_selections(chroot_dir: Path, selections_file: Path):
@@ -455,7 +465,7 @@ def policy_rcd(chroot_dir: Path, unshared_service: UnsharedService):
             )
 
             if have_marker:
-                logkit.info(f" Cleaning up {program}")
+                logkit.info(f"Cleaning up {program}")
                 unshared_service.run(unshared_helper.unlink(program))
             else:
                 logkit.info(f"Not cleaning up {program} - our marker went missing")
@@ -1187,7 +1197,7 @@ def build(config: build_facts.BuildConfiguration):
 
             if not rc:
                 rc = _run_tasks(config, grml_live_config, skiptasks, unshared_service)
-    except (ClassFileParsingFailed, ClassScriptFailed, ProgramStartFailed):
+    except (ClassFileParsingFailed, ClassScriptFailed, ProgramStartFailed, AptInstallFailed):
         # assume exception site already printed relevant info
         rc = 3
     except Exception:
@@ -1195,7 +1205,6 @@ def build(config: build_facts.BuildConfiguration):
         traceback.print_exc()
         rc = 2
 
-    logkit.info(f"grml-live builder exiting with exit code {rc}")
     return rc
 
 

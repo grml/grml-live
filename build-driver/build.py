@@ -219,17 +219,14 @@ def generate_changes_list(
 def results_mover(build_dir: Path, output_dir: Path):
     try:
         yield
-    except Exception:
-        print("E: Caught fatal exception")
-        raise
     finally:
-        print(f"I: moving build results from {build_dir} to {output_dir}")
+        print(f"I: build-runner: moving build results from {build_dir} to {output_dir}")
         output_dir.mkdir()
         for path in build_dir.glob("*"):
             if path.name in ("grml_cd", "grml_chroot"):
-                print(f"I: ignoring {path.name}")
+                print(f"I: build-runner: ignoring {path.name}")
                 continue
-            print(f"I: moving {path} into {output_dir}")
+            print(f"I: build-runner: moving {path} into {output_dir}")
             shutil.move(str(path), output_dir / path.name)
 
 
